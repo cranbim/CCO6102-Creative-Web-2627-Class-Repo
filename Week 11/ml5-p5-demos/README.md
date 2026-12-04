@@ -124,21 +124,4 @@ Use the same `+page.js` line on any route that uses p5 2.4 or ml5.
 - Segmentation: swap the composite operations (try `'source-out'`, `'xor'`, `'multiply'`); fill the person with a p5 sketch's canvas instead of an image; blur only the background.
 - Swap bubbles, paint or confetti for something else entirely: notes, letters, particles.
 
-## Verification notes (1 Dec 2026)
 
-Tested:
-- `npm run build` and `svelte-check`: 0 errors, 0 warnings. (Vite warns that the page's JS is over 500 kB: that is p5 itself.)
-- Headless Chrome with a fake camera, against `vite preview`, for all three demos: camera starts, model loads and runs, losing focus pauses it (rates drop to 0), regaining focus resumes, the Pause button stops focus from resuming it, leaving the page ends the camera track and removes every canvas.
-- Moving between all three demos and back: only one camera is live at a time; no canvases left behind; no errors.
-- FaceMesh only: losing focus while the model is still loading, a blocked camera, and an insecure address.
-- Person and background: the real segmentation model runs (MediaPipe runtime, fed a canvas copy of the video; see below); with a synthetic mask, the person shape is filled with the mirrored camera or the image, the background shows behind, the mask lines up with the mirrored video, "Mask only", soft edge, choosing your own background, and the coverage figure (10% for a test circle that is 10.2% of the frame).
-- The logic of each demo, using synthetic results fed to the sketch: bubbles above the mouth threshold; two hands painting in their own colours, Clear, and the pinch slider; one cheer per raise (not per frame), low-confidence wrists ignored until the confidence slider is lowered.
-
-Not tested here (no internet access from the test machine, and no real person in front of the camera):
-- Real detection with a real webcam. In testing, the models ran on ml5's MediaPipe runtime from local copies; in class they use ml5's defaults (including MoveNet for BodyPose), downloaded from their CDNs.
-- The default thresholds (mouth 0.12, pinch 0.3, confidence 0.3) are starting guesses: adjust the sliders and change the defaults if needed.
-- Whether HandPose labels each hand 'Left'/'Right' from your point of view or the camera's when `flipped` is on. It only affects which colour each hand gets.
-- Firefox, Safari and phones.
-- Segmentation with ml5's default (tfjs) runtime. Two ml5 quirks found in the MediaPipe runtime used for testing: it cannot take a `<video>` directly, and the `flipped` option crashes. The demo avoids `flipped` (it mirrors the mask itself when drawing), so it does not depend on either.
-
-Known console noise: p5 2.4 tries to fetch its own translation files at startup, which can show a 404 in the console. ml5 may log that the WebGPU backend is unavailable before falling back to WebGL. Neither affects the demos.
